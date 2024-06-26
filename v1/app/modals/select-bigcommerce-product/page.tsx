@@ -1,24 +1,18 @@
 /* eslint-disable @next/next/no-img-element */
-"use client";
+"use client"
 
-import ProductListing from "@/components/ProductListing";
-import useGraphQLToken from "@/hooks/useGraphQLToken";
-import useProductListing from "@/hooks/useProductListing";
-import useStoreInfo from "@/hooks/useStoreInfo";
-import { Product } from "@/types/Product";
-import { useAgilityAppSDK, closeModal, setHeight } from "@agility/app-sdk";
-import { Button } from "@agility/plenum-ui";
-import { useEffect, useState } from "react";
-import useSWR from "swr";
+import ProductListing from "@/components/ProductListing"
+import { useAgilityAppSDK, closeModal, setHeight } from "@agility/app-sdk"
+import { Button } from "@agility/plenum-ui"
 
 export default function SelectBigCommerceProduct() {
-  const { initializing, appInstallContext } = useAgilityAppSDK();
+  const { initializing, appInstallContext } = useAgilityAppSDK()
 
-  const access_token = appInstallContext?.configuration?.accessToken || "";
-  const store = `stores/${appInstallContext?.configuration?.storeHash}`;
+  const access_token = appInstallContext?.configuration?.accessToken || ""
+  const store = `stores/${appInstallContext?.configuration?.storeHash}`
 
   if (initializing) {
-    return null;
+    return null
   }
 
   //TODO: pull the store and access_token from the appInstallContext
@@ -29,7 +23,7 @@ export default function SelectBigCommerceProduct() {
           store={store}
           access_token={access_token}
           onSelectProduct={(product) => {
-            closeModal(product);
+            closeModal(product)
           }}
         />
       </div>
@@ -39,10 +33,10 @@ export default function SelectBigCommerceProduct() {
           label="Cancel"
           className="w-24"
           onClick={() => {
-            closeModal(null);
+            closeModal(null)
           }}
         />
       </div>
     </div>
-  );
+  )
 }

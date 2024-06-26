@@ -1,50 +1,48 @@
 /* eslint-disable @next/next/no-img-element */
-"use client";
-import EmptySection from "@/components/EmptySection";
-import useProductDetails from "@/hooks/useProductDetails";
+"use client"
+import EmptySection from "@/components/EmptySection"
+import useProductDetails from "@/hooks/useProductDetails"
 
-import { Product } from "@/types/Product";
+import { Product } from "@/types/Product"
 import {
   useAgilityAppSDK,
   contentItemMethods,
   openModal,
   useResizeHeight,
-} from "@agility/app-sdk";
-import { Button, ButtonDropdown } from "@agility/plenum-ui";
+} from "@agility/app-sdk"
+import { Button, ButtonDropdown } from "@agility/plenum-ui"
 import {
   IconBan,
-  IconBarcode,
   IconBuildingStore,
   IconCheck,
   IconChevronDown,
-  IconFileBarcode,
-} from "@tabler/icons-react";
-import { useEffect, useRef, useState } from "react";
+} from "@tabler/icons-react"
+import { useEffect, useState } from "react"
 
 export default function ProductField() {
   const { initializing, appInstallContext, field, fieldValue } =
-    useAgilityAppSDK();
+    useAgilityAppSDK()
 
-  const containerRef = useResizeHeight();
+  const containerRef = useResizeHeight()
 
-  const access_token = appInstallContext?.configuration?.accessToken || "";
-  const store = `stores/${appInstallContext?.configuration?.storeHash}`;
+  const access_token = appInstallContext?.configuration?.accessToken || ""
+  const store = `stores/${appInstallContext?.configuration?.storeHash}`
 
   const [selectedProduct, onsetSelectedProduct] = useState<
     Product | null | undefined
-  >(null);
+  >(null)
 
   const { productDetail } = useProductDetails({
     store,
     token: access_token,
     entityID: selectedProduct?.entityId,
-  });
+  })
 
   const setSelectedProduct = (product: Product | null | undefined) => {
-    const productJSON = product ? JSON.stringify(product) : "";
-    contentItemMethods.setFieldValue({ name: field?.name, value: productJSON });
-    onsetSelectedProduct(product);
-  };
+    const productJSON = product ? JSON.stringify(product) : ""
+    contentItemMethods.setFieldValue({ name: field?.name, value: productJSON })
+    onsetSelectedProduct(product)
+  }
 
   const selectProduct = () => {
     openModal<Product | null>({
@@ -54,35 +52,35 @@ export default function ProductField() {
         selectedProductID: 1,
       },
       callback: (product: Product | null | undefined) => {
-        if (product) setSelectedProduct(product);
+        if (product) setSelectedProduct(product)
       },
-    });
-  };
+    })
+  }
 
   useEffect(() => {
     //initialize the field value of the product
     if (!fieldValue) {
-      onsetSelectedProduct(null);
-      return;
+      onsetSelectedProduct(null)
+      return
     }
 
-    let product: Product | null = null;
+    let product: Product | null = null
 
     try {
-      product = JSON.parse(fieldValue);
+      product = JSON.parse(fieldValue)
     } catch (e) {
-      console.log("Error parsing product JSON.", e);
+      console.log("Error parsing product JSON.", e)
     }
 
-    onsetSelectedProduct(product);
-  }, [fieldValue]);
+    onsetSelectedProduct(product)
+  }, [fieldValue])
 
   useEffect(() => {
     //load the product details if we have a product
-    if (!selectedProduct) return;
-  }, [selectedProduct]);
+    if (!selectedProduct) return
+  }, [selectedProduct])
 
-  if (initializing) return null;
+  if (initializing) return null
 
   return (
     <div ref={containerRef} id="product-field" className="bg-white">
@@ -126,7 +124,7 @@ export default function ProductField() {
                               icon: "TrashIcon",
                               key: "remove",
                               onClick: () => {
-                                setSelectedProduct(null);
+                                setSelectedProduct(null)
                               },
                             },
                           ],
@@ -196,5 +194,5 @@ export default function ProductField() {
         )}
       </div>
     </div>
-  );
+  )
 }
