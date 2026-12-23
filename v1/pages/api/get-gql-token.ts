@@ -1,37 +1,44 @@
+import { bearerToken, errorResponse, parseStore, StoreRequestError } from "@/lib/bc-store";
 import { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(request: NextApiRequest, response: NextApiResponse) {
 
-	const store = request.query.store || ''
-	const token = (request.headers.authorization || '').replace('Bearer ', '')
+	// The answer is a token: it belongs to this caller only.
+	response.setHeader('Cache-Control', 'private, no-store')
 
-	const url = `https://api.bigcommerce.com/${store}/v3/storefront/api-token`
+	try {
+		const store = parseStore(request.query.store)
+		const token = bearerToken(request.headers.authorization)
 
-	const tokenRes = await fetch(url, {
-		method: 'POST',
-		headers: {
-			'Accept': 'application/json',
-			'Content-Type': 'application/json',
-			'X-Auth-Token': token
-		},
-		body: JSON.stringify({
-			"allowed_cors_origins": [
+		const url = `https://api.bigcommerce.com/${store}/v3/storefront/api-token`
 
-			],
-			"channel_id": 1,
-			"expires_at": 1885635176
+		const tokenRes = await fetch(url, {
+			method: 'POST',
+			headers: {
+				'Accept': 'application/json',
+				'Content-Type': 'application/json',
+				'X-Auth-Token': token
+			},
+			body: JSON.stringify({
+				"allowed_cors_origins": [
+
+				],
+				"channel_id": 1,
+				"expires_at": 1885635176
+			})
 		})
-	})
 
-	if (tokenRes.ok) {
-		const token = await tokenRes.json()
+		if (!tokenRes.ok) {
+			const denied = tokenRes.status === 401 || tokenRes.status === 403
+			throw new StoreRequestError("Error creating token", denied ? tokenRes.status : 502)
+		}
 
-		//cache the gql token for 24 hours
-		response.setHeader('Cache-Control', 's-maxage=86400')
+		const gqlToken = await tokenRes.json()
+
 		return response.status(200)
-			.json(token?.data?.token || { token: null })
-
-	} else {
-		throw new Error("Error creating token")
+			.json(gqlToken?.data?.token || { token: null })
+	} catch (error) {
+		const { status, body } = errorResponse(error, "Error creating token")
+		return response.status(status).json(body)
 	}
 }
