@@ -1,6 +1,5 @@
 import useSWR from "swr"
 import useGraphQLToken from "./useGraphQLToken"
-import useStoreInfo from "./useStoreInfo"
 
 interface Props {
 	store: string
@@ -12,17 +11,18 @@ interface Props {
 export default function useProductDetails({ store, token, entityID }: Props) {
 
 	const { gqlToken } = useGraphQLToken({ store, token: token })
-	const { storeInfo } = useStoreInfo({ store, token: token })
 
-	const { data, error, isLoading } = useSWR(`/api/get-product-detail-${store}-${gqlToken}-${storeInfo?.secure_url}-${entityID}`, async () => {
+	const { data, error, isLoading } = useSWR(`/api/get-product-detail-${store}-${gqlToken}-${entityID}`, async () => {
 
-		if (!storeInfo || !gqlToken || !entityID) return null
+		if (!store || !token || !gqlToken || !entityID) return null
 
-		const res = await fetch(`/api/get-product?storeUrl=${encodeURIComponent(storeInfo.secure_url)}&entityID=${entityID}`, {
+		const res = await fetch(`/api/get-product?store=${encodeURIComponent(store)}&entityID=${entityID}`, {
 			method: "GET",
 			headers: {
 				'Accept': 'application/json',
-				'Authorization': 'Bearer ' + gqlToken
+				'Authorization': 'Bearer ' + gqlToken,
+				// the store's API token: the server uses it to look the storefront up
+				'X-Auth-Token': token
 			}
 		})
 

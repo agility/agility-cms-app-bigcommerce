@@ -1,7 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import useGraphQLToken from "@/hooks/useGraphQLToken"
 import useProductListing from "@/hooks/useProductListing"
-import useStoreInfo from "@/hooks/useStoreInfo"
 import {Button, TextInputAddon} from "@agility/plenum-ui"
 import {useCallback, useState} from "react"
 import {debounce} from "underscore"
@@ -17,7 +16,6 @@ interface Props {
 
 export default function ProductListing({access_token, store, onSelectProduct}: Props) {
 	const {gqlToken} = useGraphQLToken({store, token: access_token})
-	const {storeInfo} = useStoreInfo({store, token: access_token})
 
 	const [cursor, setCursor] = useState<string>("")
 	const [filter, setFilter] = useState("")
@@ -42,7 +40,8 @@ export default function ProductListing({access_token, store, onSelectProduct}: P
 	)
 
 	const {isLoading, error, products} = useProductListing({
-		storeUrl: storeInfo?.secure_url,
+		store,
+		accessToken: access_token,
 		token: gqlToken,
 		search: filterValueBounced,
 		cursor,
